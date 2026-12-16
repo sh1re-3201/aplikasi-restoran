@@ -2,7 +2,6 @@ package com.kuliah.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kuliah.app.data.ApiConfig
 import com.kuliah.app.data.AuthSession
 import com.kuliah.app.data.CreateOrderItemRequest
 import com.kuliah.app.data.CreateOrderRequest
@@ -190,7 +189,6 @@ object RestoranLogic {
 
 data class RestoranUiState(
     // Auth & Session
-    val baseUrlInput: String = ApiConfig.DEFAULT_BASE_URL,
     val usernameInput: String = "",
     val passwordInput: String = "",
     val session: AuthSession? = null,
@@ -244,10 +242,6 @@ class RestoranViewModel : ViewModel() {
 
     private var api: RestoranApi? = null
 
-    fun updateBaseUrlInput(value: String) {
-        _uiState.update { it.copy(baseUrlInput = value, loginError = null) }
-    }
-
     fun updateUsernameInput(value: String) {
         _uiState.update { it.copy(usernameInput = value, loginError = null) }
     }
@@ -260,11 +254,6 @@ class RestoranViewModel : ViewModel() {
         val state = _uiState.value
         if (state.isLoggingIn) return
 
-        val normalizedUrl = ApiConfig.normalizeBaseUrl(state.baseUrlInput)
-        if (normalizedUrl == null) {
-            _uiState.update { it.copy(loginError = "Masukkan alamat API yang valid (diawali https:// atau http://).") }
-            return
-        }
         val username = state.usernameInput.trim()
         val password = state.passwordInput
         if (username.isEmpty() || password.isEmpty()) {
@@ -272,7 +261,7 @@ class RestoranViewModel : ViewModel() {
             return
         }
 
-        val candidateSession = AuthSession(baseUrl = normalizedUrl, username = username, password = password)
+        val candidateSession = AuthSession(username = username, password = password)
         val candidateApi = RestoranApi.create(candidateSession)
 
         _uiState.update { it.copy(isLoggingIn = true, loginError = null) }
@@ -285,7 +274,6 @@ class RestoranViewModel : ViewModel() {
                     _uiState.update {
                         it.copy(
                             session = candidateSession,
-                            baseUrlInput = normalizedUrl,
                             passwordInput = "",
                             isLoggingIn = false,
                             loginError = null,
@@ -307,8 +295,7 @@ class RestoranViewModel : ViewModel() {
 
     fun logout() {
         api = null
-        val preservedUrl = _uiState.value.baseUrlInput
-        _uiState.value = RestoranUiState(baseUrlInput = preservedUrl)
+        _uiState.value = RestoranUiState()
     }
 
     fun selectTab(tab: AppTab) {

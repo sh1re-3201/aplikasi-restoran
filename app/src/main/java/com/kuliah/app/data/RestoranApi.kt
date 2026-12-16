@@ -62,7 +62,7 @@ interface RestoranApi {
                 .build()
 
             return Retrofit.Builder()
-                .baseUrl(session.baseUrl)
+                .baseUrl(ApiConfig.BASE_URL)
                 .client(client)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()

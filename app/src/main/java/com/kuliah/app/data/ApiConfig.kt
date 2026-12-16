@@ -1,22 +1,11 @@
 package com.kuliah.app.data
 
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-
 object ApiConfig {
     /**
      * Alamat dasar API restoran dosen sesuai Panduan Bagian 1
-     * (dapat diubah saat aplikasi berjalan melalui layar Login).
+     * (disimpan terpusat pada satu konfigurasi).
      */
-    const val DEFAULT_BASE_URL = "http://203.194.114.244/api_restoran/"
-
-    fun normalizeBaseUrl(raw: String): String? {
-        val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return null
-        val withSlash = if (trimmed.endsWith("/")) trimmed else "$trimmed/"
-        val parsed = withSlash.toHttpUrlOrNull() ?: return null
-        if (parsed.scheme != "https" && parsed.scheme != "http") return null
-        return parsed.toString()
-    }
+    const val BASE_URL = "http://203.194.114.244/api_restoran/"
 }
 
 /**
@@ -24,10 +13,9 @@ object ApiConfig {
  * toString() menyensor password agar tidak pernah bocor ke log.
  */
 data class AuthSession(
-    val baseUrl: String,
     val username: String,
     val password: String
 ) {
     override fun toString(): String =
-        "AuthSession(baseUrl=$baseUrl, username=$username, password=***)"
+        "AuthSession(username=$username, password=***)"
 }

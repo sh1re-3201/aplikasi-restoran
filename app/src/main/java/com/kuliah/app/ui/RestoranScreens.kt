@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kuliah.app.data.ApiConfig
 import com.kuliah.app.data.OrderDetailDto
 import java.time.LocalDate
 
@@ -52,7 +53,6 @@ fun RestoranApp(vm: RestoranViewModel = viewModel()) {
         if (state.session == null) {
             LoginScreen(
                 state = state,
-                onBaseUrlChange = vm::updateBaseUrlInput,
                 onUsernameChange = vm::updateUsernameInput,
                 onPasswordChange = vm::updatePasswordInput,
                 onLogin = vm::login,
@@ -66,7 +66,7 @@ fun RestoranApp(vm: RestoranViewModel = viewModel()) {
             ) {
                 HeaderBar(
                     username = state.session!!.username,
-                    baseUrl = state.session!!.baseUrl,
+                    baseUrl = ApiConfig.BASE_URL,
                     onLogout = vm::logout
                 )
                 TabSelectorBar(
@@ -93,7 +93,6 @@ fun RestoranApp(vm: RestoranViewModel = viewModel()) {
 @Composable
 private fun LoginScreen(
     state: RestoranUiState,
-    onBaseUrlChange: (String) -> Unit,
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLogin: () -> Unit,
@@ -113,20 +112,10 @@ private fun LoginScreen(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Masukkan alamat API dan kredensial Basic Auth akun uji (hanya disimpan di memori).",
+            text = "Masukkan kredensial Basic Auth akun uji (hanya disimpan di memori).",
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = state.baseUrlInput,
-            onValueChange = onBaseUrlChange,
-            label = { Text("Alamat Dasar API") },
-            singleLine = true,
-            enabled = !state.isLoggingIn,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedTextField(
             value = state.usernameInput,

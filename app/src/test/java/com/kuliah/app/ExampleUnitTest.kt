@@ -9,30 +9,20 @@ import java.io.IOException
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExampleUnitTest {
 
     @Test
-    fun normalizeBaseUrl_andSessionRedaction_workCorrectly() {
+    fun baseUrlConfig_andSessionRedaction_workCorrectly() {
         assertEquals(
             "http://203.194.114.244/api_restoran/",
-            ApiConfig.DEFAULT_BASE_URL
+            ApiConfig.BASE_URL
         )
-        assertEquals(
-            "http://203.194.114.244/api_restoran/",
-            ApiConfig.normalizeBaseUrl("  http://203.194.114.244/api_restoran ")
-        )
-        assertEquals(
-            "http://10.0.2.2:8080/",
-            ApiConfig.normalizeBaseUrl("http://10.0.2.2:8080/")
-        )
-        assertNull(ApiConfig.normalizeBaseUrl(""))
-        assertNull(ApiConfig.normalizeBaseUrl("ftp://invalid.host"))
+        assertTrue(ApiConfig.BASE_URL.endsWith("/"))
 
-        val session = AuthSession("https://example.ts.net/", "pelayan", "rahasia123")
+        val session = AuthSession("pelayan", "rahasia123")
         assertFalse(session.toString().contains("rahasia123"))
     }
 

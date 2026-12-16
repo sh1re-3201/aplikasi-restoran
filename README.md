@@ -22,7 +22,7 @@ Aplikasi mencakup seluruh layar dan alur wajib sesuai panduan tugas akhir:
 
 | Layar / Tab | Fungsi & Implementasi |
 | :--- | :--- |
-| **Login (`Restoran — Pelayan`)** | Memasukkan alamat dasar API (default `http://203.194.114.244/api_restoran/`), username, dan kata sandi **Basic Auth** saat aplikasi berjalan, lalu memverifikasi kredensial melalui `GET menu.php`. |
+| **Login (`Restoran — Pelayan`)** | Memasukkan username dan kata sandi **Basic Auth** saat aplikasi berjalan untuk mengakses alamat API dosen (`http://203.194.114.244/api_restoran/`), lalu memverifikasi kredensial melalui `GET menu.php`. |
 | **Menu** | Menampilkan kode, nama, dan harga makanan aktif dalam format Rupiah (`Rp...`), tombol tambah/kurangi porsi langsung ke keranjang pesanan, tombol **Muat Ulang**, serta mempertahankan tampilan data menu terakhir jika pemuatan ulang gagal. |
 | **Pesanan Baru** | Memilih menu (`1–50` jenis makanan), menggabungkan porsi dengan `kode_makanan` yang sama secara otomatis, memvalidasi nomor meja (`1–999`) dan total porsi per item (`1–999`), serta mengirim `POST pesanan.php` dengan `Idempotency-Key` (UUID). Menyediakan pencegah klik ganda, pemulihan aman saat koneksi terputus, dan tombol **Ulangi POST Kunci Sama (Uji Idempotensi 200)**. |
 | **Riwayat & Detail** | Menampilkan hingga 50 pesanan terbaru (`GET pesanan.php`), pemuatan halaman berikutnya dengan kursor `sebelum_berikutnya` tanpa duplikasi ID, serta rincian pesanan (`GET pesanan.php?id=...`) berisi daftar item, harga satuan, subtotal, total, waktu pembuatan (WIB), dan aksi perubahan status. |
@@ -54,7 +54,7 @@ app/src/
 │   └── java/com/kuliah/app/
 │       ├── MainActivity.kt                  # Entry point Activity (Jetpack Compose)
 │       ├── data/
-│       │   ├── ApiConfig.kt                 # DEFAULT_BASE_URL, normalisasi URL, & AuthSession (in-memory)
+│       │   ├── ApiConfig.kt                 # Konfigurasi terpusat BASE_URL & AuthSession (in-memory)
 │       │   ├── ApiModels.kt                 # DTO request & response JSON REST API
 │       │   ├── ErrorMapper.kt               # Pemetaan pesan galat HTTP (400..599) & masalah jaringan
 │       │   └── RestoranApi.kt               # Interface Retrofit (GET, POST, PATCH) & OkHttp Basic Auth
@@ -66,7 +66,7 @@ app/src/
 │   ├── AndroidManifest.xml                  # Mengaktifkan networkSecurityConfig khusus build debug
 │   └── res/xml/network_security_config.xml  # Pengecualian HTTP cleartext untuk 203.194.114.244 & localhost
 └── test/java/com/kuliah/app/
-    └── ExampleUnitTest.kt                   # Unit test normalisasi URL, validasi, format Rupiah, & statistik WIB
+    └── ExampleUnitTest.kt                   # Unit test konfigurasi URL, validasi, format Rupiah, & statistik WIB
 ```
 
 ---
@@ -104,9 +104,9 @@ Berkas APK akan dihasilkan di `app/build/outputs/apk/debug/app-debug.apk`.
 ## 5. Cara Memasukkan Akun Uji & Konfigurasi Alamat API
 
 1. Saat aplikasi pertama kali dijalankan, layar **Login (`Restoran — Pelayan`)** akan ditampilkan.
-2. Periksa kolom **Alamat Dasar API**:
-   - Secara bawaan sudah terisi `http://203.194.114.244/api_restoran/` (dikonfigurasi terpusat pada `ApiConfig.DEFAULT_BASE_URL`).
-   - Jika alamat server berubah (misalnya ke server HTTPS atau server lokal `http://10.0.2.2/...`), Anda dapat langsung mengubahnya pada kolom ini tanpa perlu mengubah kode sumber. Aplikasi otomatis menormalisasi garis miring penutup (`/`).
+2. **Konfigurasi Alamat API Terpusat**:
+   - Alamat dasar API dosen (`http://203.194.114.244/api_restoran/`) sudah ditetapkan (*hardcoded*) secara terpusat pada konstanta `ApiConfig.BASE_URL` di `app/src/main/java/com/kuliah/app/data/ApiConfig.kt`, sehingga pengguna tidak perlu mengetikkan alamat server di layar masuk.
+   - Jika suatu saat alamat server berubah, cukup ubah satu konstanta `BASE_URL` tersebut di `ApiConfig.kt`.
 3. Masukkan **Username Basic Auth** dan **Kata Sandi** menggunakan akun uji yang diberikan oleh dosen.
 4. Tekan tombol **Masuk**:
    - Aplikasi akan mengirim permintaan `GET menu.php` menggunakan header `Authorization: Basic ...`.
@@ -162,7 +162,7 @@ Fitur pada tab **Statistik** diimplementasikan di `RestoranViewModel.loadDailySt
 ## 8. Skenario Pengujian
 
 ### Menjalankan Unit Test Otomatis
-Untuk memverifikasi logika normalisasi URL, penyensoran sesi, penggabungan & batas validasi pesanan (`1–999` meja/porsi, `1–50` jenis item), aturan transisi status, pemetaan kode galat HTTP, format Rupiah, dan perhitungan statistik harian lintas zona waktu UTC → WIB:
+Untuk memverifikasi konfigurasi alamat dasar API, penyensoran sesi, penggabungan & batas validasi pesanan (`1–999` meja/porsi, `1–50` jenis item), aturan transisi status, pemetaan kode galat HTTP, format Rupiah, dan perhitungan statistik harian lintas zona waktu UTC → WIB:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
